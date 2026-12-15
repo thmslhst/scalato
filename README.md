@@ -5,7 +5,7 @@ Browse the [Scala archive](https://www.huygens-fokker.org/scala/) of tunings —
 table of degrees, and a keyboard to play it on (mouse, computer keys, or a MIDI
 controller).
 
-Live: <https://scala-explorer.lab.thmslhst.com>
+Live: <https://scalato.lab.thmslhst.com>
 
 ## Run it
 
