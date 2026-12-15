@@ -1,4 +1,9 @@
 @import "tailwindcss";
+@import "@fontsource/inria-serif/latin-400.css";
+
+@theme {
+  --font-logo: "Inria Serif", Georgia, serif;
+}
 
 :root {
   --ink: #d4d4d2;

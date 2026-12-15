@@ -1,6 +1,6 @@
 ## What this is
 
-Scala Explorer: a browser for the Scala archive of tunings (`.scl` files). One
+Scalato: a browser for the Scala archive of tunings (`.scl` files). One
 file at a time, with its radial graph, its facts, a table of degrees and a
 keyboard to play it on. Extracted from thmslhst.com; one of the tools listed on
 its lab page. Public, MIT.
@@ -16,9 +16,11 @@ Vite + React + TypeScript (strict) + Tailwind v4, pnpm. `pnpm dev`,
   package `@thmslhst/microtonal-core`; keep it that clean.
 - GitHub repo metadata: topic `thmslhst-lab`, a short description, `homepage`
   set to the live URL.
-- Two colours only, as CSS variables in `src/index.css`: `--ink` and `--paper`.
-  Flat, 1px hairlines, system monospace (`font-mono`), highlight = inversion
-  (ink background, paper text). The graph's ink is `currentColor`.
+- Two colours only, as CSS variables in `src/index.css`: `--ink` (light) and
+  `--paper` (dark). Flat, 1px hairlines, system monospace (`font-mono`) — except
+  the "Scalato" logo, set in Inria Serif (`font-logo`, self-hosted via
+  `@fontsource`). Highlight = inversion (ink background, paper text). The
+  graph's ink is `currentColor`.
 
 ## Files
 
