@@ -17,3 +17,9 @@ body {
   background-color: var(--paper);
   color: var(--ink);
 }
+
+/* No native focus rings: what's chosen is shown by inversion instead. */
+*:focus,
+*:focus-visible {
+  outline: none;
+}
