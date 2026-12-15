@@ -86,11 +86,11 @@ The circle is one period of the scale. Each degree is a vertex:
 - **radius** — harmonic simplicity. Every degree is identified with a ratio (the
   one the file spelled, or the simplest within 14 cents when the file gives
   cents) and scored by Tenney height, `log2(n*d)`: radius `= max(0.34, 1 − h/20)`.
-  1/1 sits on the rim, 3/2 at 0.87, 243/128 on the floor circle.
+  1/1 sits on the rim, 3/2 at 0.87, 243/128 at the 0.34 floor.
 
 Consonances become the star's points, so the outline is a fingerprint: 12-EDO is
 a near-regular lump, Pythagorean a hard star, Partch's 43 tones a sunburst.
-Solid vertices were written as ratios; faint ones were cents, matched to a
+Larger vertices were written as ratios; smaller ones were cents, matched to a
 nearby ratio. A side effect of the 14-cent window: 12-EDO's minor third matches
 13/11, since 6/5 is 15.6 cents away.
 
@@ -99,10 +99,9 @@ Many scales are non-octave (Bohlen-Pierce and friends) — do not assume a
 
 ### The reveal
 
-The graph draws itself rather than appearing: degrees arrive on a jittered
-schedule and the outline stalls and lurches between them, then the shape fills.
-The jitter is seeded from the scale name, so a scale always stutters in the same
-places and the markup is deterministic. Refreshing the page replays it;
+The graph draws itself rather than appearing: the outline traces round the
+circle at constant speed (`REVEAL_DRAW`, under a second) and each degree pops in
+as the line reaches it, then the shape fills. Refreshing the page replays it;
 remounting the component (a new `key`) does too.
 
 It is pure CSS keyframes — no state, no effects, no `use client`, nothing to

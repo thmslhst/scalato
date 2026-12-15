@@ -14,8 +14,8 @@ export const HEIGHT_SCALE = 20;    // radius = 1 - height / HEIGHT_SCALE → 3/2
 export const MATCH_CENTS  = 14;    // cents degrees snap to the simplest ratio this close
 const MAX_DENOMINATOR     = 128;
 
-export const REVEAL_MIN = 2200;    // ms, how long a graph takes to draw itself
-export const REVEAL_MAX = 4800;
+export const REVEAL_LEAD = 150;    // ms before the outline starts
+export const REVEAL_DRAW = 900;    // ms, how long the outline takes to draw itself
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 export interface Vertex {
@@ -129,51 +129,16 @@ export function toGraph(scale: Scale): Graph {
 }
 
 // ─── Reveal schedule ─────────────────────────────────────────────────────────
-// Degrees arrive one by one on a jittered clock: the outline stalls on a
-// vertex, then lurches to the next. Seeded from the scale name, so a scale
-// always stutters in the same places.
+// The outline draws itself at constant speed, and each degree appears as the
+// line reaches it.
 
 export interface Reveal {
+  lead: number;        // ms before the outline starts
   total: number;       // ms until the outline closes
   arrivals: number[];  // ms at which vertex i lands; arrivals[n] closes the loop
-  lurches: number[];   // ms spent travelling into arrival i (arrivals[0] has none)
-}
-
-function seeded(text: string) {
-  let h = 2166136261;
-  for (let i = 0; i < text.length; i++) {
-    h ^= text.charCodeAt(i);
-    h = Math.imul(h, 16777619);
-  }
-  let s = h >>> 0;
-  return () => {
-    s = (s + 0x6d2b79f5) >>> 0;
-    let t = s;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
 }
 
 export function revealSchedule(graph: Graph): Reveal {
-  const rand  = seeded(graph.name);
-  const steps = graph.vertices.length; // n vertices → n moves, the last one closes
-  const total = REVEAL_MIN + rand() * (REVEAL_MAX - REVEAL_MIN);
-  const lead  = 150 + rand() * 250;
-
-  // Mostly quick steps, with the occasional long stall.
-  const weights = Array.from({ length: steps }, () => {
-    const u = rand();
-    return rand() < 0.18 ? 2.5 + 4 * u : 0.25 + u;
-  });
-  const sum = weights.reduce((a, b) => a + b, 0);
-
-  const arrivals = [lead];
-  const lurches  = [0];
-  for (const w of weights) {
-    const gap = (w / sum) * (total - lead);
-    arrivals.push(arrivals[arrivals.length - 1] + gap);
-    lurches.push(Math.min(gap * 0.6, 70 + rand() * 110));
-  }
-  return { total, arrivals, lurches };
+  const arrivals = graph.fractions.map(f => REVEAL_LEAD + f * REVEAL_DRAW);
+  return { lead: REVEAL_LEAD, total: REVEAL_LEAD + REVEAL_DRAW, arrivals };
 }
