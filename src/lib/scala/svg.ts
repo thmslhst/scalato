@@ -20,7 +20,7 @@ const STYLE = `
 .sg .tick{stroke:currentColor;stroke-width:.8}
 .sg .s{stroke:currentColor;stroke-opacity:.16;stroke-width:.5;animation:sg-fade .4s ease-out both}
 .sg .fill{fill:currentColor;fill-opacity:0;animation:sg-fill 1.2s ease-out both}
-.sg .o{fill:none;stroke:currentColor;stroke-width:1.1;stroke-linejoin:round}
+.sg .o{fill:none;stroke:currentColor;stroke-opacity:.4;stroke-width:1.1;stroke-linejoin:round}
 .sg .v{fill:currentColor;transform-box:fill-box;transform-origin:center;animation:sg-pop .28s cubic-bezier(.2,.8,.3,1.4) both}
 .sg .v.a{fill-opacity:.45}
 @keyframes sg-fade{from{opacity:0}to{opacity:1}}

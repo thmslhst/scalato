@@ -1,8 +1,9 @@
 @import "tailwindcss";
 
 :root {
-  --ink: #383838;
-  --paper: #babab9;
+  --ink: #d4d4d2;
+  --paper: #121212;
+  color-scheme: dark;
 }
 
 body {

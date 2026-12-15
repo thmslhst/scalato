@@ -53,7 +53,7 @@ export default function ScalaKeyboard({ from, to, pitchOf, active, onPress, onRe
         const p = pitchOf(key);
         const on = active.has(key);
         const tone = black
-          ? on ? 'bg-(--paper) text-(--ink) border border-(--ink)' : 'bg-(--ink) text-(--paper) hover:bg-(--ink)/80'
+          ? on ? 'bg-(--paper) text-(--ink) border border-(--ink)' : 'bg-[color-mix(in_srgb,var(--ink)_50%,var(--paper))] text-(--paper) hover:bg-[color-mix(in_srgb,var(--ink)_65%,var(--paper))]'
           : on ? 'bg-(--ink) text-(--paper)' : 'hover:bg-(--ink)/10';
         return (
           <div
