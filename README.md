@@ -9,8 +9,6 @@ Live: <https://scalato.lab.thmslhst.com>
 
 ![Scalato showing Harry Partch's 43-tone scale: the list of files, the scale's graph and facts, its table of degrees, and the keyboard](docs/screenshot.png)
 
-Made for a computer. Phones get the scale's graph only.
-
 ## Run it
 
 ```bash
