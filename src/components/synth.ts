@@ -27,12 +27,21 @@ function audio() {
     for (let k = 1; k <= PARTIALS; k++) imag[k] = 1 / Math.pow(k, 1.6);
     wave = ctx.createPeriodicWave(real, imag);
   }
-  if (ctx.state === 'suspended') void ctx.resume();
+  if (ctx.state !== 'running') void ctx.resume();
   return { ctx, out: out!, wave: wave! };
 }
 
 /** Call from a user gesture to let later, gesture-less notes (MIDI) sound. */
 export const unlockAudio = () => void audio();
+
+/**
+ * Touch only counts as a gesture once the finger lifts, but notes start when it
+ * lands, so unlock on every lift. Returns the cleanup.
+ */
+export function unlockOnTouch() {
+  window.addEventListener('touchend', unlockAudio, { passive: true });
+  return () => window.removeEventListener('touchend', unlockAudio);
+}
 
 export function noteOn(id: string, hz: number, velocity = 0.8) {
   if (!(hz > 20 && hz < 20_000)) return;

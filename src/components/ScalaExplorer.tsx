@@ -1,12 +1,13 @@
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import ScalaGraph from './ScalaGraph';
 import ScalaKeyboard from './ScalaKeyboard';
-import { allOff, noteOff, noteOn, unlockAudio } from './synth';
+import { allOff, noteOff, noteOn, unlockAudio, unlockOnTouch } from './synth';
+import { stem, useScale, type Loaded } from './useScale';
 import type { ScaleEntry } from '@/lib/scala/entry';
-import { parseScl, ratioCents, type Scale } from '@/lib/scala/scl';
-import { simplestRatio, toGraph, type Graph } from '@/lib/scala/graph';
+import { ratioCents, type Scale } from '@/lib/scala/scl';
+import { simplestRatio } from '@/lib/scala/graph';
 import { renderMarksSvg } from '@/lib/scala/svg';
-import { scaleFacts, type Facts } from '@/lib/scala/facts';
+import type { Facts } from '@/lib/scala/facts';
 import {
   DEFAULT_MAPPING, keyMapper, keyName, nearestTet, tetHz,
   type KeyPitch, type Mapping,
@@ -15,10 +16,7 @@ import {
 // Browse the whole archive: search on the left, the chosen file on the right —
 // its graph, its facts, every degree, and a keyboard to play it on (mouse,
 // computer keys, or a MIDI controller).
-//
-// The index is in the bundle (see scale-index.ts). The file itself is fetched from
-// /scales/<file> and parsed here, so choosing one costs a single small request.
-// The choice lives in the URL (?scale=<name>) so a scale can be linked to.
+// Loading and the URL are in useScale.ts.
 
 const KEYS_FROM = 36; // C2
 const KEYS_TO = 96;   // C7
@@ -28,32 +26,12 @@ const ROW_H = 38;     // px, list row height (the list is windowed)
 // the 1/1 up, z/x shift it down/up.
 const QWERTY = ['KeyA', 'KeyW', 'KeyS', 'KeyE', 'KeyD', 'KeyF', 'KeyT', 'KeyG', 'KeyY', 'KeyH', 'KeyU', 'KeyJ', 'KeyK', 'KeyO', 'KeyL', 'KeyP', 'Semicolon'];
 
-const stem = (file: string) => file.replace(/\.scl$/i, '');
 const fmt = (x: number, digits = 2) => x.toFixed(digits).replace('-', '−');
 const signed = (x: number, digits = 1) => `${x >= 0 ? '+' : '−'}${Math.abs(x).toFixed(digits)}`;
 
-interface Loaded {
-  file: string;
-  lines: string[];
-  scale: Scale;
-  graph: Graph;
-  facts: Facts;
-  vertexOf: number[]; // degree → graph vertex
-}
-
-function load(file: string, text: string): Loaded {
-  const scale = parseScl(text, stem(file));
-  const graph = toGraph(scale);
-  const period = graph.periodCents;
-  const vertexOf = [0, ...scale.pitches.slice(0, -1).map(p => p.cents)].map(c => {
-    const within = ((c % period) + period) % period;
-    return graph.vertices.findIndex(v => Math.abs(v.cents - within) < 1e-3);
-  });
-  return { file, lines: text.split(/\r?\n/), scale, graph, facts: scaleFacts(scale), vertexOf };
-}
-
 export default function ScalaExplorer({ index }: { index: ScaleEntry[] }) {
   // ─── Choosing ──────────────────────────────────────────────────────────────
+  const { file, choose, loaded, error } = useScale(index);
   const [query, setQuery] = useState('');
   const deferredQuery = useDeferredValue(query);
   const haystacks = useMemo(() => index.map(([file, desc]) => `${file} ${desc}`.toLowerCase()), [index]);
@@ -62,38 +40,6 @@ export default function ScalaExplorer({ index }: { index: ScaleEntry[] }) {
     if (!terms.length) return index;
     return index.filter((_, i) => terms.every(t => haystacks[i].includes(t)));
   }, [index, haystacks, deferredQuery]);
-
-  const [file, setFile] = useState<string | null>(null);
-  const [loaded, setLoaded] = useState<Loaded | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  const choose = useCallback((next: string) => {
-    setFile(next);
-    history.replaceState(null, '', `?scale=${encodeURIComponent(stem(next))}`);
-  }, []);
-
-  // First visit: the scale in the URL, else a random one.
-  useEffect(() => {
-    const wanted = new URLSearchParams(location.search).get('scale');
-    const found = wanted && index.find(([f]) => stem(f) === wanted);
-    const first = found ? found[0] : index[Math.floor(Math.random() * index.length)]?.[0];
-    if (first) choose(first);
-  }, [index, choose]);
-
-  useEffect(() => {
-    if (!file) return;
-    let stale = false;
-    fetch(`/scales/${encodeURIComponent(file)}`)
-      .then(r => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(`${r.status} ${r.statusText}`))))
-      .then(buf => {
-        if (stale) return;
-        // The archive is ASCII plus a few Latin-1 files; Latin-1 decodes both.
-        setLoaded(load(file, new TextDecoder('latin1').decode(buf)));
-        setError(null);
-      })
-      .catch(err => !stale && setError(`${file}: ${(err as Error).message}`));
-    return () => { stale = true; };
-  }, [file]);
 
   const move = useCallback((by: number) => {
     if (!results.length) return;
@@ -134,6 +80,8 @@ export default function ScalaExplorer({ index }: { index: ScaleEntry[] }) {
       return next;
     });
   }, []);
+
+  useEffect(unlockOnTouch, []);
 
   // A new scale starts from silence.
   useEffect(() => {

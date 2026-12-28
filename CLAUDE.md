@@ -39,7 +39,9 @@ Format reference: https://www.huygens-fokker.org/scala/scl_format.html
 | `src/components/ScalaGraph.tsx` | thin React wrapper over `svg.ts` |
 | `src/components/ScalaKeyboard.tsx` | piano keys labelled with the degree each plays; pointer input only |
 | `src/components/synth.ts` | tiny Web Audio synth (8 harmonics, so just intervals lock) |
-| `src/App.tsx` | passes the index to `ScalaExplorer` |
+| `src/components/useScale.ts` | which scale is open: URL, fetch, parse |
+| `src/components/ScalaPoster.tsx` | what phones get instead: the graph and an "open it on a computer" line |
+| `src/App.tsx` | picks `ScalaPoster` (touch, under 1024px) or `ScalaExplorer` |
 
 ### The scale library
 
