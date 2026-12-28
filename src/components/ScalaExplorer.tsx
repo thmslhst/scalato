@@ -561,7 +561,7 @@ function Controls({ mapping, setMapping, midi, connectMidi, shiftBase }: {
             const hz = Number(e.target.value);
             if (hz > 0) setMapping({ ...mapping, baseHz: hz });
           }}
-          className="w-[9ch] border border-(--ink)/40 bg-transparent px-1 text-right outline-none focus:border-(--ink)"
+          className="w-[14ch] border border-(--ink)/40 bg-transparent px-1 text-right outline-none focus:border-(--ink)"
         />
         <span className="text-(--ink)/55">Hz</span>
       </span>
