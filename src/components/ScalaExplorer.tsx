@@ -1,4 +1,5 @@
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+import About from './About';
 import ScalaGraph from './ScalaGraph';
 import ScalaKeyboard from './ScalaKeyboard';
 import { allOff, noteOff, noteOn, unlockAudio, unlockOnTouch } from './synth';
@@ -106,6 +107,7 @@ export default function ScalaExplorer({ index }: { index: ScaleEntry[] }) {
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (document.querySelector('dialog[open]')) return; // the About box is up
       const field = e.target instanceof HTMLElement ? e.target.closest('input, select, textarea') : null;
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
         // Arrows browse the list, from anywhere but another field.
@@ -196,7 +198,7 @@ export default function ScalaExplorer({ index }: { index: ScaleEntry[] }) {
     <div className="grid min-h-dvh grid-cols-[minmax(0,1fr)] font-mono text-[11px] leading-[1.45] lg:h-dvh lg:grid-cols-[19rem_minmax(0,1fr)]">
       <aside className="flex h-[45dvh] min-h-0 flex-col border-b border-(--ink)/25 lg:h-auto lg:border-r lg:border-b-0">
         <div className="flex flex-col gap-2 p-3">
-          <h1 className="m-0 mb-[5px] font-logo text-[20px] leading-none font-normal">Scalato</h1>
+          <About count={index.length} />
           <input
             type="search"
             data-browse

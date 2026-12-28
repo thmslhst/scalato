@@ -36,6 +36,7 @@ Format reference: https://www.huygens-fokker.org/scala/scl_format.html
 | `src/lib/scala/entry.ts` | the `ScaleEntry` tuple type |
 | `scale-index.ts` | Vite plugin providing `virtual:scale-index` (Node only, runs at dev start / build) |
 | `src/components/ScalaExplorer.tsx` | the explorer: windowed search list, graph, facts, degree table / raw file, keyboard |
+| `src/components/About.tsx` | the logo, and the About box it opens (native `<dialog>`) |
 | `src/components/ScalaGraph.tsx` | thin React wrapper over `svg.ts` |
 | `src/components/ScalaKeyboard.tsx` | piano keys labelled with the degree each plays; pointer input only |
 | `src/components/synth.ts` | tiny Web Audio synth (8 harmonics, so just intervals lock) |
